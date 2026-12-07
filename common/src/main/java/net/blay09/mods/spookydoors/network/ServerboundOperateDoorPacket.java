@@ -8,7 +8,6 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.Mth;
 
 public record ServerboundOperateDoorPacket(BlockPos pos, float openness) implements CustomPacketPayload {
 
@@ -17,7 +16,7 @@ public record ServerboundOperateDoorPacket(BlockPos pos, float openness) impleme
     private static final double MAX_INTERACTION_DISTANCE_SQ = 64;
 
     public ServerboundOperateDoorPacket {
-        openness = Float.isFinite(openness) ? Mth.clamp(openness, 0f, 1f) : 0f;
+        openness = Float.isFinite(openness) ? Math.clamp(openness, 0f, 1f) : 0f;
     }
 
     public static void encode(RegistryFriendlyByteBuf buf, ServerboundOperateDoorPacket message) {

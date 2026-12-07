@@ -1,7 +1,6 @@
 package net.blay09.mods.spookydoors.command;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.blay09.mods.balm.Balm;
 import net.blay09.mods.balm.commands.BalmCommands;
 import net.blay09.mods.spookydoors.SpookyDoorsConfig;
@@ -9,9 +8,10 @@ import net.blay09.mods.spookydoors.core.ServerSpookyDoor;
 import net.blay09.mods.spookydoors.level.SpookyDoorSavedData;
 import net.blay09.mods.spookydoors.network.ClientboundDoorStatePacket;
 import net.blay09.mods.spookydoors.util.SpookyDoorUtils;
-import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -28,7 +28,8 @@ public class SpookyDoorsCommand {
         BalmCommands.registerPermission(PERMISSION_TOGGLE, Permissions.COMMANDS_GAMEMASTER);
 
         dispatcher.register(Commands.literal("spookydoors")
-                .requires(BalmCommands.requirePermission(PERMISSION_TOGGLE))
+                // TODO .requires(BalmCommands.requirePermission(PERMISSION_TOGGLE))
+                .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                 .then(Commands.literal("on")
                         .then(Commands.argument("pos", BlockPosArgument.blockPos())
                                 .executes(context -> setDoorSpooky(context.getSource(), BlockPosArgument.getLoadedBlockPos(context, "pos"), true))))

@@ -16,7 +16,7 @@ public class SpookyDoorSounds {
         final var basePos = door.pos();
         final var baseState = door.state();
         if (previousPercentOpen <= 0 && percentOpen > 0) {
-            final var type = baseState.getBlock() instanceof DoorBlock doorBlock ? doorBlock.type() : BlockSetType.OAK;
+            final var type = baseState.getBlock() instanceof DoorBlock doorBlock ? doorBlock.type() : BlockSetType.DEFAULT_WOOD;
             level.playSound(entity,
                     basePos,
                     type.doorOpen(),
@@ -24,7 +24,7 @@ public class SpookyDoorSounds {
                     level.getRandom().nextFloat() * 0.2f + 0.9f,
                     level.getRandom().nextFloat() * 0.2f + 0.9f);
         } else if (previousPercentOpen > 0 && percentOpen <= 0f) {
-            final var type = baseState.getBlock() instanceof DoorBlock doorBlock ? doorBlock.type() : BlockSetType.OAK;
+            final var type = baseState.getBlock() instanceof DoorBlock doorBlock ? doorBlock.type() : BlockSetType.DEFAULT_WOOD;
             level.playSound(entity,
                     basePos,
                     type.doorClose(),

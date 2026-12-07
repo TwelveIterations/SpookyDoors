@@ -1,11 +1,9 @@
 package net.blay09.mods.spookydoors.core;
 
 import net.blay09.mods.balm.Balm;
-import net.blay09.mods.spookydoors.SpookyDoorsConfig;
 import net.blay09.mods.spookydoors.network.ServerboundOperateDoorPacket;
 import net.blay09.mods.spookydoors.util.SpookyDoorUtils;
 import net.minecraft.core.BlockPos;
-import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 
@@ -49,7 +47,7 @@ public class ClientSpookyDoor implements SpookyDoor {
 
     @Override
     public void percentOpen(float percentOpen) {
-        this.percentOpen = Mth.clamp(percentOpen, 0f, 1f);
+        this.percentOpen = Math.clamp(percentOpen, 0f, 1f);
     }
 
     public boolean locallyControlled() {

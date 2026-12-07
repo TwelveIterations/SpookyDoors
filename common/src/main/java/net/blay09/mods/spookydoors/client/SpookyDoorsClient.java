@@ -17,10 +17,10 @@ import net.blay09.mods.spookydoors.item.ModItemTags;
 import net.blay09.mods.spookydoors.util.SpookyDoorUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.LevelRenderState;
@@ -112,7 +112,7 @@ public class SpookyDoorsClient {
 
             final double sensitivity = 0.005;
             final var currentOpenness = activeDoor.percentOpen();
-            final var openness = Mth.clamp(currentOpenness + (float) (deltaX * sensitivity), 0f, 1f);
+            final var openness = Math.clamp(currentOpenness + (float) (deltaX * sensitivity), 0f, 1f);
             final var opennessDelta = openness - currentOpenness;
             accumulatedOpennessChange += Math.abs(opennessDelta);
             activeDoor.operate(player, openness);
@@ -138,7 +138,7 @@ public class SpookyDoorsClient {
             poseStack.translate(screenCenterX, screenCenterY);
             poseStack.scale(0.4f, 0.4f);
             final var alpha = Math.round(uiHintTicksLeft / (float) UI_HINT_TICKS * 255f) << 24;
-            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, UI_HINT_TEXTURE, -23, -16 - 38, 0, 0, 46, 32, 46, 32, alpha | 0xFFFFFF);
+            guiGraphics.blit(GuiPipeline.TEXTURED, UI_HINT_TEXTURE, -23, -16 - 38, 0, 0, 46, 32, 46, 32, alpha | 0xFFFFFF);
             poseStack.popMatrix();
         }
     }
@@ -174,11 +174,16 @@ public class SpookyDoorsClient {
         final var shape = SpookyDoorRenderer.getOutlineShape(state);
 
         if (blockOutlineRenderState.highContrast()) {
-            submitNodeCollector.submitShapeOutline(poseStack, shape, RenderTypes.secondaryBlockOutline(), -16777216, 7f, isTranslucent);
+            submitNodeCollector.submitShapeOutline(poseStack, shape, RenderTypes.lines(), -16777216, 7f, isTranslucent);
         }
 
         final var color = blockOutlineRenderState.highContrast() ? -11010079 : ARGB.black(102);
-        submitNodeCollector.submitShapeOutline(poseStack, shape, RenderTypes.lines(), color, lineWidth, isTranslucent);
+        final var renderType = blockOutlineRenderState.highContrast()
+                ? RenderTypes.linesDepthBias()
+                : Minecraft.getInstance().gameRenderer.useImprovedTransparency()
+                        ? RenderTypes.linesTranslucentNoDepthWrite()
+                        : RenderTypes.linesTranslucent();
+        submitNodeCollector.submitShapeOutline(poseStack, shape, renderType, color, lineWidth, isTranslucent);
         poseStack.popPose();
 
         return true;
@@ -239,7 +244,8 @@ public class SpookyDoorsClient {
 
     public static boolean onMouseInput(int button, int action) {
         final Minecraft minecraft = Minecraft.getInstance();
-        return minecraft.options.keyUse.matchesMouse(new MouseButtonEvent(minecraft.mouseHandler.xpos(), minecraft.mouseHandler.ypos(), new MouseButtonInfo(button, 0))) && handleUseInput(action);
+        final var window = minecraft.getWindow();
+        return minecraft.options.keyUse.matchesMouse(new MouseButtonEvent(minecraft.mouseHandler.getScaledXPos(window), minecraft.mouseHandler.getScaledYPos(window), new MouseButtonInfo(button, 0))) && handleUseInput(action);
     }
 
     public static boolean handleUseInput(int action) {
@@ -261,7 +267,9 @@ public class SpookyDoorsClient {
                                     return false;
                                 }
 
-                                lastMouseX = minecraft.mouseHandler.xpos();
+                                final var window = minecraft.getWindow();
+                                lastMouseX = minecraft.mouseHandler.getScaledXPos(window)
+                                        * window.getScreenWidth() / window.getGuiScaledWidth();
                                 activeDoor = door;
                                 if (activeDoor instanceof ClientSpookyDoor clientSpookyDoor) {
                                     clientSpookyDoor.locallyControlled(true);

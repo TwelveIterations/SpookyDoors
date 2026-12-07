@@ -14,7 +14,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.Mth;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.state.BlockState;
@@ -122,7 +121,7 @@ public class SpookyDoorSavedData extends SavedData implements SpookyDoorProvider
     }
 
     public void setPercentOpen(BlockPos pos, float percentOpen) {
-        doorsByPos.computeIfAbsent(pos.asLong(), PersistedSpookyDoor::new).percentOpen = Mth.clamp(percentOpen, 0f, 1f);
+        doorsByPos.computeIfAbsent(pos.asLong(), PersistedSpookyDoor::new).percentOpen = Math.clamp(percentOpen, 0f, 1f);
         setDirty();
     }
 
